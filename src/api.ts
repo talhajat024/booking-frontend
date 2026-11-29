@@ -43,7 +43,7 @@ export async function api<T>(path:string, options:RequestInit= {}):Promise<T>{
     return data as T;
 }
 
-export function getUser(): { sub: number; role: 'owner' | 'customer' } | null {
+export function getUser(): { sub: number; name: string; role: 'owner' | 'customer' } | null {
 
   const token = getToken();
   if (!token) return null;

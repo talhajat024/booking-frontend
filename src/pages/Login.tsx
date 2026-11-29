@@ -10,11 +10,13 @@ import {
   Ellipsis,
   ArrowRight,
 } from "lucide-react";
-import { api, setToken, ApiError } from "../api";
+import { api, ApiError } from "../api";
+import { useAuth } from "../auth/AuthContext";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
 
 export default function Login() {
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
@@ -25,6 +27,7 @@ export default function Login() {
   const [resendMsg, setResendMsg] = useState("");
 
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const categories = [
     { label: "Professional Services", icon: Briefcase },
@@ -45,8 +48,8 @@ export default function Login() {
         method: "POST",
         body: JSON.stringify({ email, password, rememberMe }),
       });
-      setToken(res.access_token, rememberMe);
-      navigate("/");
+      const u = login(res.access_token, rememberMe);
+      navigate(u?.role === "owner" ? "/owner" : "/services", { replace: true });
     } catch (err) {
       if (err instanceof ApiError && err.code === "EMAIL_NOT_VERIFIED") {
         setUnverified(true);

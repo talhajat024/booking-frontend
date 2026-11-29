@@ -1,22 +1,44 @@
 import { Route,Routes } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import { getUser } from './api';
+import { useAuth } from './auth/AuthContext';
+import AppLayout from './components/AppLayout';
 import CheckEmail from './pages/CheckEmail';
 import VerifyEmail from './pages/VerifyEmail';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import ProtectedRoute from './auth/ProtectedRoute';
+import RoleRedirect from './auth/RoleRedirect';
 
-function Home() {
-  const user = getUser();
-  return <p className="p-4">Logged in as {user?.role ?? 'nobody'}</p>;
+function Placeholder({title}:{title:string}) {
+  return <h1 className="text-2xl font-bold text-navy">{title}</h1>;
 }
 
 function App() {
 
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
+
+      <Route element={<ProtectedRoute />}>
+      <Route path="/" element={<RoleRedirect/>} />
+      
+      <Route element={<AppLayout />}>
+
+      {/* both roles */}
+      <Route path="/profile" element={<Placeholder title="My Profile" />} />
+      <Route path="/settings" element={<Placeholder title="Account Settings" />} />
+
+      <Route element={<ProtectedRoute role="owner"/>}>
+       <Route path="/owner" element={<Placeholder title="Owner dashboard" />} />
+      </Route>
+
+      <Route element={<ProtectedRoute role="customer" />}>
+      <Route path="/services" element={<Placeholder title="Browse services" />} />
+      </Route>
+
+      </Route>
+     </Route>
+
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/check-email" element={<CheckEmail />} />
