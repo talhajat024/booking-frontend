@@ -1,7 +1,6 @@
 import { Route,Routes } from 'react-router-dom';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import { useAuth } from './auth/AuthContext';
 import AppLayout from './components/AppLayout';
 import CheckEmail from './pages/CheckEmail';
 import VerifyEmail from './pages/VerifyEmail';
@@ -9,6 +8,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import ProtectedRoute from './auth/ProtectedRoute';
 import RoleRedirect from './auth/RoleRedirect';
+import BrowseServices from './pages/BrowseServices';
 
 function Placeholder({title}:{title:string}) {
   return <h1 className="text-2xl font-bold text-navy">{title}</h1>;
@@ -33,7 +33,7 @@ function App() {
       </Route>
 
       <Route element={<ProtectedRoute role="customer" />}>
-      <Route path="/services" element={<Placeholder title="Browse services" />} />
+      <Route path="/services" element={<BrowseServices />} />
       </Route>
 
       </Route>
