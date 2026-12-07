@@ -9,6 +9,7 @@ import ResetPassword from './pages/ResetPassword';
 import ProtectedRoute from './auth/ProtectedRoute';
 import RoleRedirect from './auth/RoleRedirect';
 import BrowseServices from './pages/BrowseServices';
+import AiAssistant from './pages/AiAssistant';
 
 function Placeholder({title}:{title:string}) {
   return <h1 className="text-2xl font-bold text-navy">{title}</h1>;
@@ -34,6 +35,7 @@ function App() {
 
       <Route element={<ProtectedRoute role="customer" />}>
       <Route path="/services" element={<BrowseServices />} />
+       <Route path="/assistant" element={<AiAssistant />} />
       </Route>
 
       </Route>

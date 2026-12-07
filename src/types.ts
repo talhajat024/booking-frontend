@@ -14,4 +14,14 @@ export type ServiceListItem = {
     businessCategory:BusinessCategory;
      businessCity: string | null;
      businessVerified: boolean;
+    avgRating: number | null;
+    reviewCount: number;
+    imageUrl: string | null;
 }
+
+export type ServicePage = {
+  items: ServiceListItem[];
+  total: number;
+  page: number;
+  limit: number;
+};

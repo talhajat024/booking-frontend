@@ -24,13 +24,14 @@ export function setToken(token:string | null, remember= true){
 
 
 export async function api<T>(path:string, options:RequestInit= {}):Promise<T>{
+    const isForm = options.body instanceof FormData;
     const token= getToken();
     const res = await fetch(`${API_URL}${path}`,{
         ...options,
         headers:{
-            'Content-Type':'application/json',
-            ...(token ? {'Authorization': `Bearer ${token}`} : {}),
-            ...options.headers
+             ...(isForm ? {} : {'Content-Type':'application/json'}),
+        ...(token ? {'Authorization': `Bearer ${token}`} : {}),
+        ...options.headers
         },
     });
 

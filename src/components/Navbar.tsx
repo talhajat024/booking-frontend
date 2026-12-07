@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Search,
   Bell,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import logo from "../assets/servora-logo.svg";
@@ -60,6 +61,7 @@ export default function Navbar(){
     const links = isOwner
     ? [{ to: "/owner", label: "Dashboard", icon: LayoutGrid }]
     : [
+        { to: "/assistant", label: "AI Assistant", icon: Sparkles },
         { to: "/services", label: "Browse Services", icon: LayoutGrid },
         { to: "/bookings", label: "My Bookings", icon: CalendarDays },
       ];
@@ -90,27 +92,26 @@ export default function Navbar(){
     }
 
     return(
-        <header className="mx-4 mt-4 rounded-2xl bg-white shadow-sm">
-      <div className="flex h-16 items-center gap-4 px-5">
+        <header className="border-b border-slate-200 bg-white">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-6">
         <Link to={home} className="flex shrink-0 items-center">
-          <img src={logo} alt="Servora" className="h-10 w-auto" />
+         <img src={logo} alt="Servora" className="-ml-2.5 h-12 w-auto" />
         </Link>
 
-        <div className="hidden h-8 w-px bg-slate-200 md:block" />
-        <nav className="hidden items-center gap-2 md:flex">
-          {links.map(({ to, label, icon: Icon }) => (
+        <nav className="hidden items-center gap-8 md:flex">
+          {links.map(({ to, label}) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
-                  isActive
-                    ? "bg-blue-50 text-brand"
-                    : "text-slate-700 hover:bg-slate-100"
-                }`
+                `relative flex h-16 items-center text-sm font-medium transition ${
+                 isActive
+                  ? "text-navy after:absolute after:inset-x-0 after:bottom-2 after:h-0.5 after:bg-brand"
+                  : "text-slate-500 hover:text-navy"
+              }`
               }
             >
-              <Icon size={18} /> {label}
+              {label}
             </NavLink>
           ))}
         </nav>
@@ -119,7 +120,7 @@ export default function Navbar(){
         <div className="flex-1" />
         ) : (
           <form onSubmit={onSearch} className="hidden flex-1 lg:block">
-            <div className="mx-auto flex max-w-md items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 focus-within:border-brand">
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 focus-within:border-brand">
             <Search size={18} className="text-slate-500" />
             <input
               ref={searchRef}
@@ -128,34 +129,29 @@ export default function Navbar(){
               placeholder="Search services..."
               className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
             />
-            <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-xs text-slate-500">
-              Ctrl K
-            </kbd>
           </div>
           </form>
 
         )}
 
         {/* {isOwner ? null : null} */}
-<div ref={bellRef} className="relative ml-auto lg:ml-0">
-  <button
-    onClick={() => setBellOpen((o) => !o)}
-    className="relative rounded-full p-2 text-slate-600 hover:bg-slate-100"
-    aria-label="Notifications"
-  >
-    <Bell size={20} />
-    <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500" />
-  </button>
-
-  {bellOpen && (
-    <div className="absolute right-0 z-20 mt-2 w-72 rounded-xl bg-white p-4 shadow-lg ring-1 ring-slate-100">
-      <p className="text-sm font-semibold text-navy">Notifications</p>
-      <p className="mt-2 text-sm text-slate-500">No notifications yet</p>
-    </div>
-  )}
-</div>
-
-        <div className="h-8 w-px bg-slate-200" />
+      <div ref={bellRef} className="relative ml-auto lg:ml-0">
+        <button
+          onClick={() => setBellOpen((o) => !o)}
+          className="relative rounded-full p-2 text-slate-600 hover:bg-slate-100"
+          aria-label="Notifications"
+        >
+          <Bell size={20} />
+          <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-white" />
+        </button>
+            
+        {bellOpen && (
+          <div className="absolute right-0 z-20 mt-2 w-72 rounded-xl bg-white p-4 shadow-lg ring-1 ring-slate-100">
+            <p className="text-sm font-semibold text-navy">Notifications</p>
+            <p className="mt-2 text-sm text-slate-500">No notifications yet</p>
+          </div>
+        )}
+      </div>
 
         <div ref={menuRef} className="relative">
           <button
@@ -166,7 +162,7 @@ export default function Navbar(){
               {initials}
             </span>
             <span className="hidden text-sm font-medium text-navy sm:block">
-              {user.name}
+             {user.name.split(" ")[0]}
             </span>
             <ChevronDown size={16} className="text-slate-500" />
           </button>
