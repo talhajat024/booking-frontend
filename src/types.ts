@@ -25,3 +25,7 @@ export type ServicePage = {
   page: number;
   limit: number;
 };
+
+export type ServiceDetail = ServiceListItem & {
+  businessDescription: string | null;
+};
