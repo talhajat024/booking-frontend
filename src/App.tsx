@@ -11,6 +11,7 @@ import RoleRedirect from './auth/RoleRedirect';
 import BrowseServices from './pages/BrowseServices';
 import AiAssistant from './pages/AiAssistant';
 import ServiceDetails from './pages/ServiceDetails';
+import MyBookings from './pages/MyBookings';
 
 function Placeholder({title}:{title:string}) {
   return <h1 className="text-2xl font-bold text-navy">{title}</h1>;
@@ -38,6 +39,7 @@ function App() {
       <Route path="/services" element={<BrowseServices />} />
       <Route path="/services/:id" element={<ServiceDetails />} />
        <Route path="/assistant" element={<AiAssistant />} />
+       <Route path="/bookings" element={<MyBookings />} />
       </Route>
 
       </Route>

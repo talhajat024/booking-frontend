@@ -29,3 +29,34 @@ export type ServicePage = {
 export type ServiceDetail = ServiceListItem & {
   businessDescription: string | null;
 };
+
+export type Slot = { start: string; end: string };
+
+export type Booking = {
+  id: number;
+  customerId: number;
+  businessId: number;
+  serviceId: number;
+  startTime: string;
+  endTime: string;
+  status: string;
+  createdAt: string;
+};
+
+export type BookingStatus = 'upcoming' | 'completed' | 'cancelled';
+
+export type BookingListItem = {
+  id: number;
+  startTime: string; // "YYYY-MM-DD HH:MM:SS", local wall-clock
+  endTime: string;
+  status: BookingStatus;
+  serviceId: number;
+  serviceName: string;
+  price: number;
+  priceUnit: PriceUnit;
+  imageUrl: string | null;
+  businessId: number;
+  businessName: string;
+  businessCity: string | null;
+  businessVerified: boolean;
+};
