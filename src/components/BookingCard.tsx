@@ -9,7 +9,6 @@ type Props = {serviceId:number};
 function todayLocal():string{
     const n = new Date();
     const p = (v:number) => String(v).padStart(2,"0");
-    console.log(`${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())}`);
     return `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())}`;
 }
 

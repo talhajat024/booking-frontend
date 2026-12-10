@@ -41,6 +41,7 @@ export type Booking = {
   endTime: string;
   status: string;
   createdAt: string;
+  cancellationReason: string | null;
 };
 
 export type BookingStatus = 'upcoming' | 'completed' | 'cancelled';
@@ -60,3 +61,4 @@ export type BookingListItem = {
   businessCity: string | null;
   businessVerified: boolean;
 };
+
