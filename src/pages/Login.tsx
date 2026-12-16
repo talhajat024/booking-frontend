@@ -1,4 +1,4 @@
-import {  useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import {
@@ -9,14 +9,32 @@ import {
   Home,
   Ellipsis,
   ArrowRight,
+  Users,
+  Store,
 } from "lucide-react";
 import { api, ApiError } from "../api";
 import { useAuth } from "../auth/AuthContext";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
+import { GoogleLogin } from "@react-oauth/google";
+
+type Role = "customer" | "owner";
+const ROLE_OPTIONS = [
+  {
+    value: "customer" as Role,
+    title: "Customer",
+    desc: "Book services from trusted providers",
+    icon: Users,
+  },
+  {
+    value: "owner" as Role,
+    title: "Business Owner",
+    desc: "Offer your services and get bookings",
+    icon: Store,
+  },
+];
 
 export default function Login() {
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
@@ -25,6 +43,11 @@ export default function Login() {
   const [unverified, setUnverified] = useState(false);
   const [resending, setResending] = useState(false);
   const [resendMsg, setResendMsg] = useState("");
+
+  const [pendingCredential, setPendingCredential] = useState<string | null>(
+    null,
+  );
+  const [googleBusy, setGoogleBusy] = useState(false);
 
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -72,6 +95,30 @@ export default function Login() {
       setResendMsg((err as Error).message);
     } finally {
       setResending(false);
+    }
+  }
+
+  async function handleGoogle(credential: string, role?: Role) {
+    setError("");
+    setUnverified(false);
+    setGoogleBusy(true);
+    try {
+      // role is undefined on the first try, and JSON.stringify drops it
+      const res = await api<{ access_token: string }>("/auth/google", {
+        method: "POST",
+        body: JSON.stringify({ credential, role }),
+      });
+      const u = login(res.access_token, true);
+      navigate(u?.role === "owner" ? "/owner" : "/services", { replace: true });
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "ROLE_REQUIRED") {
+        setPendingCredential(credential);
+      } else {
+        setPendingCredential(null);
+        setError((err as Error).message);
+      }
+    } finally {
+      setGoogleBusy(false);
     }
   }
 
@@ -123,6 +170,7 @@ export default function Login() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
             required
           />
           <Input
@@ -130,6 +178,7 @@ export default function Login() {
             name="password"
             type="password"
             value={password}
+            autoComplete="current-password"
             onChange={(e) => setPassword(e.target.value)}
             required
           />
@@ -179,6 +228,21 @@ export default function Login() {
               Sign in <ArrowRight size={16} />
             </span>
           </Button>
+
+          <div className="flex items-center gap-3 text-xs text-slate-400">
+            <span className="h-px flex-1 bg-slate-200" />
+            or
+            <span className="h-px flex-1 bg-slate-200" />
+          </div>
+
+          <div className="flex justify-center">
+            <GoogleLogin
+              onSuccess={(res) => {
+                if (res.credential) handleGoogle(res.credential);
+              }}
+              onError={() => setError("Google sign-in failed")}
+            />
+          </div>
           <p className="text-center text-sm text-slate-500">
             Don't have an account?{" "}
             <Link
@@ -189,6 +253,49 @@ export default function Login() {
             </Link>
           </p>
         </form>
+
+        {pendingCredential && (
+          <div className="fixed inset-0 z-30 flex items-center justify-center bg-navy/40 p-4">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="role-title"
+              className="w-full max-w-md rounded-2xl bg-white p-6 shadow-lg"
+            >
+              <h2 id="role-title" className="text-xl font-bold text-navy">
+                One last step
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                How would you like to use Servora?
+              </p>
+
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                {ROLE_OPTIONS.map(({ value, title, desc, icon: Icon }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    disabled={googleBusy}
+                    onClick={() => handleGoogle(pendingCredential, value)}
+                    className="rounded-xl border-2 border-slate-200 p-4 text-center transition hover:border-brand hover:bg-blue-50 disabled:opacity-60"
+                  >
+                    <Icon className="mx-auto mb-2 text-brand" size={24} />
+                    <p className="text-sm font-semibold text-navy">{title}</p>
+                    <p className="mt-1 text-xs text-slate-500">{desc}</p>
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                disabled={googleBusy}
+                onClick={() => setPendingCredential(null)}
+                className="mt-4 w-full text-center text-sm font-medium text-slate-500 hover:text-navy disabled:opacity-60"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );
