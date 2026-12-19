@@ -7,6 +7,8 @@ import {
   MapPin,
   RefreshCw,
   Trash2,
+  Check,
+  Star
 } from "lucide-react";
 
 import { PRICE_UNIT_LABELS, CURRENCY_SYMBOL } from "../price-units";
@@ -26,9 +28,9 @@ const STATUS_BADGE: Record<BookingStatus, string> = {
   cancelled: "bg-white text-red-600 border-red-200",
 };
 
-type Props = { booking: BookingListItem, onCancel: (booking: BookingListItem) => void; };
+type Props = { booking: BookingListItem, onCancel: (booking: BookingListItem) => void; onReview:(booking:BookingListItem)=> void; };
 
-export default function MyBookingCard({booking:b,onCancel}:Props){
+export default function MyBookingCard({booking:b,onCancel,onReview}:Props){
     return(
         <article className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm md:flex-row md:items-center">
             <div className="relative aspect-3/2 w-full shrink-0 overflow-hidden rounded-xl bg-linear-to-br from-blue-50 to-blue-100 md:w-52">
@@ -109,14 +111,29 @@ export default function MyBookingCard({booking:b,onCancel}:Props){
              )}
 
              {b.status === "completed" && (
-               <Link
-                 to={`/services/${b.serviceId}`}
-                 className="flex items-center justify-center gap-2 rounded-lg bg-blue-50 px-4 py-2 text-sm font-medium text-brand hover:bg-blue-100"
-               >
-                 <RefreshCw size={16} /> Book Again
-               </Link>
-             )}
-        </div>
+            <>
+              {b.reviewed ? (
+                <p className="flex items-center justify-center gap-2 rounded-lg bg-green-50 px-4 py-2 text-sm font-medium text-green-700">
+                  <Check size={16} /> Reviewed
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onReview(b)}
+                  className="flex items-center justify-center gap-2 rounded-lg border border-brand bg-white px-4 py-2 text-sm font-medium text-brand hover:bg-blue-50"
+                >
+                  <Star size={16} /> Leave a Review
+                </button>
+              )}
+              <Link
+                to={`/services/${b.serviceId}`}
+                className="flex items-center justify-center gap-2 rounded-lg bg-blue-50 px-4 py-2 text-sm font-medium text-brand hover:bg-blue-100"
+              >
+                <RefreshCw size={16} /> Book Again
+              </Link>
+            </>
+          )}
+          </div>
         </article>
     )
 }

@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
+import ReviewsList from "./ReviewsList";
 
 const TABS = ["about", "features", "reviews", "faq"] as const;
 type Tab = (typeof TABS)[number];
 
-type Props = {reviewCount:number};
+type Props = {serviceId:number,reviewCount:number};
 
 const ABOUT_POINTS = [
     "Deep cleaning and regular cleaning options",
@@ -24,7 +25,7 @@ const FAQS = [
   },
 ];
 
-export default function ServiceTabs({reviewCount}:Props){
+export default function ServiceTabs({serviceId,reviewCount}:Props){
 
     const [tab,setTab] = useState<Tab>("about");
 
@@ -91,13 +92,8 @@ export default function ServiceTabs({reviewCount}:Props){
           </ul>
         )}
 
-        {tab === "reviews" && (
-          <p className="text-sm text-slate-500">
-            {reviewCount === 0
-              ? "No reviews yet."
-              : "Customer reviews will be listed here once the reviews endpoint is built."}
-          </p>
-        )}
+       
+        {tab === "reviews" && <ReviewsList serviceId={serviceId} />}
 
         {tab === "faq" && (
           <dl className="space-y-4">

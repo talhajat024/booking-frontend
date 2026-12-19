@@ -21,7 +21,6 @@ import { PRICE_UNIT_LABELS, CURRENCY_SYMBOL } from "../price-units";
 import { cardImage } from "../image-url";
 import type { ServiceDetail } from "../types";
 import ServiceTabs from "../components/ServiceTabs";
-import ReviewsStrip from "../components/ReviewsStrip";
 import BookingCard from "../components/BookingCard";
 
 export default function ServiceDetails() {
@@ -219,8 +218,7 @@ export default function ServiceDetails() {
               </div>
             </div>
           </div>
-          <ServiceTabs reviewCount={service.reviewCount} />                           
-          {service.reviewCount > 0 && <ReviewsStrip />}
+          <ServiceTabs serviceId={service.id} reviewCount={service.reviewCount} />                    
           </div>
           <div className="space-y-6">
             {/* <aside className="h-fit rounded-2xl bg-white p-5 shadow-sm">

@@ -6,6 +6,7 @@ import type { BookingFilter } from "../components/BookingsSidebar";
 import MyBookingCard from "../components/MyBookingCard";
 import type { BookingListItem } from "../types";
 import CancelBookingModal from "../components/CancelBookingModal";
+import ReviewModal from "../components/ReviewModal";
 
 const FILTERS: BookingFilter[] = ["all", "upcoming", "completed", "cancelled"];
 
@@ -20,6 +21,7 @@ export default function MyBookings() {
   const filter = FILTERS.find((f) => f === params.get("status")) ?? "all";
 
   const [cancelling,setCancelling] = useState<BookingListItem | null>(null);
+  const [reviewing, setReviewing] = useState<BookingListItem | null>(null);
   const [notice,setNotice] = useState("");
 
   const sort = SORT_OPTIONS.find((o) => o.value === params.get("sort"))?.value ?? "newest";
@@ -87,6 +89,19 @@ export default function MyBookings() {
   );
   setCancelling(null);
   setNotice("Your booking has been cancelled.");
+}
+
+function openReview(b: BookingListItem) {
+  setNotice("");
+  setReviewing(b);
+}
+
+function handleReviewed(id: number) {
+  setBookings((prev) =>
+    prev.map((b) => (b.id === id ? { ...b, reviewed: true } : b)),
+  );
+  setReviewing(null);
+  setNotice("Thanks! Your review has been posted.");
 }
 
   return (
@@ -167,7 +182,7 @@ export default function MyBookings() {
             ) : (
               <div className="space-y-4">
                 {visible.map((b) => (
-                  <MyBookingCard key={b.id} booking={b} onCancel={openCancel} />
+                  <MyBookingCard key={b.id} booking={b} onCancel={openCancel} onReview={openReview}/>
                 ))}
               </div>
             )}
@@ -180,6 +195,14 @@ export default function MyBookings() {
     booking={cancelling}
     onClose={() => setCancelling(null)}
     onCancelled={handleCancelled}
+  />
+)}
+
+{reviewing && (
+  <ReviewModal
+    booking={reviewing}
+    onClose={() => setReviewing(null)}
+    onReviewed={handleReviewed}
   />
 )}
     </div>

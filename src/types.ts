@@ -60,5 +60,14 @@ export type BookingListItem = {
   businessName: string;
   businessCity: string | null;
   businessVerified: boolean;
+  reviewed: boolean;
+};
+
+export type ReviewListItem = {
+  id: number;
+  rating: number;
+  comment: string | null;
+  createdAt: string; // "YYYY-MM-DD HH:MM:SS"
+  customerName: string;
 };
 
