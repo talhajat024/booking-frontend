@@ -71,3 +71,14 @@ export type ReviewListItem = {
   customerName: string;
 };
 
+
+export type StatValue = { value: number; change: number | null };
+
+export type OwnerStats = {
+  days: number;
+  upcomingBookings: number;
+  totalBookings: StatValue;
+  totalEarnings: StatValue;
+  totalCustomers: StatValue;
+  averageRating: { value: number | null; change: number | null };
+};

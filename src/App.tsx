@@ -12,6 +12,7 @@ import BrowseServices from './pages/BrowseServices';
 import AiAssistant from './pages/AiAssistant';
 import ServiceDetails from './pages/ServiceDetails';
 import MyBookings from './pages/MyBookings';
+import OwnerLayout from './components/OwnerLayout';
 
 function Placeholder({title}:{title:string}) {
   return <h1 className="text-2xl font-bold text-navy">{title}</h1>;
@@ -24,25 +25,33 @@ function App() {
 
       <Route element={<ProtectedRoute />}>
       <Route path="/" element={<RoleRedirect/>} />
-      
-      <Route element={<AppLayout />}>
-
-      {/* both roles */}
-      <Route path="/profile" element={<Placeholder title="My Profile" />} />
-      <Route path="/settings" element={<Placeholder title="Account Settings" />} />
 
       <Route element={<ProtectedRoute role="owner"/>}>
-       <Route path="/owner" element={<Placeholder title="Owner dashboard" />} />
+        <Route element={<OwnerLayout />}>
+      <Route path="/owner" element={<Placeholder title="Dashboard" />} />
+      <Route path="/owner/services" element={<Placeholder title="Services" />} />
+      <Route path="/owner/bookings" element={<Placeholder title="Bookings" />} />
+      <Route path="/owner/customers" element={<Placeholder title="Customers" />} />
+      <Route path="/owner/reviews" element={<Placeholder title="Reviews" />} />
+      <Route path="/owner/earnings" element={<Placeholder title="Earnings" />} />
+      <Route path="/owner/profile" element={<Placeholder title="Profile" />} />
+      <Route path="/owner/settings" element={<Placeholder title="Settings" />} />
+      <Route path="/owner/help" element={<Placeholder title="Help" />} />
+    </Route>
       </Route>
 
       <Route element={<ProtectedRoute role="customer" />}>
+     <Route element={<AppLayout />}>
       <Route path="/services" element={<BrowseServices />} />
       <Route path="/services/:id" element={<ServiceDetails />} />
-       <Route path="/assistant" element={<AiAssistant />} />
-       <Route path="/bookings" element={<MyBookings />} />
+      <Route path="/assistant" element={<AiAssistant />} />
+      <Route path="/bookings" element={<MyBookings />} />
+      <Route path="/profile" element={<Placeholder title="My Profile" />} />
+      <Route path="/settings" element={<Placeholder title="Account Settings" />} />
+    </Route>
       </Route>
 
-      </Route>
+
      </Route>
 
       <Route path="/login" element={<Login />} />
