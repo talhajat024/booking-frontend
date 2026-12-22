@@ -170,7 +170,7 @@ export default function OwnerDashboard(){
             </div>
             )}
 
-           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
               <section className="rounded-2xl bg-white p-5 shadow-sm">
                 <h2 className="mb-4 text-lg font-semibold text-navy">Bookings Overview</h2>
                 {chartError ? (
@@ -185,7 +185,7 @@ export default function OwnerDashboard(){
               <RecentBookings />
         </div>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
          <TopServices days={days} />
           <GrowBusinessCard />
         </div>

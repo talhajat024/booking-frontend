@@ -7,13 +7,25 @@ function ShopIllustration() {
 
       {/* awning */}
       <path d="M30 40h120l10 30H20z" fill="#ffffff" />
-      <path d="M30 40h24l-4 30H20zM78 40h24l2 30H76zM126 40h24l10 30h-30z" fill="#2563eb" />
+      <path
+        d="M30 40h24l-4 30H20zM78 40h24l2 30H76zM126 40h24l10 30h-30z"
+        fill="#2563eb"
+      />
       <rect x="26" y="30" width="128" height="10" rx="3" fill="#0b2a5b" />
 
       {/* shop body */}
       <rect x="30" y="70" width="120" height="70" fill="#ffffff" />
       <rect x="44" y="84" width="34" height="56" rx="3" fill="#2563eb" />
-      <rect x="92" y="84" width="44" height="34" rx="3" fill="#dbeafe" stroke="#2563eb" strokeWidth="3" />
+      <rect
+        x="92"
+        y="84"
+        width="44"
+        height="34"
+        rx="3"
+        fill="#dbeafe"
+        stroke="#2563eb"
+        strokeWidth="3"
+      />
 
       {/* tree */}
       <rect x="172" y="112" width="4" height="28" rx="2" fill="#93c5fd" />
@@ -25,9 +37,11 @@ function ShopIllustration() {
 export default function GrowBusinessCard() {
   return (
     <section className="relative overflow-hidden rounded-2xl bg-linear-to-br from-blue-50 to-blue-100 p-6 shadow-sm">
-      <div className="relative max-w-xs">
+      <div className="relative max-w-xs xl:pr-36">
         <ChartNoAxesColumn size={36} className="text-brand" />
-        <h2 className="mt-3 text-2xl font-bold text-navy">Grow Your Business</h2>
+        <h2 className="mt-3 text-2xl font-bold text-navy">
+          Grow Your Business
+        </h2>
         <p className="mt-2 text-sm text-slate-600">
           Upgrade your plan to unlock more features and reach more customers.
         </p>
@@ -42,7 +56,7 @@ export default function GrowBusinessCard() {
         </button>
       </div>
 
-      <div className="pointer-events-none absolute -bottom-2 right-2 hidden h-40 w-52 sm:block">
+      <div className="pointer-events-none absolute bottom-0 right-4 hidden h-36 w-40 xl:block">
         <ShopIllustration />
       </div>
     </section>
