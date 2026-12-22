@@ -82,3 +82,33 @@ export type OwnerStats = {
   totalCustomers: StatValue;
   averageRating: { value: number | null; change: number | null };
 };
+
+export type OwnerChartPoint = {
+  date:string;
+  bookings:number;
+  earnings:number;
+  customers:number;
+  prevBookings:number;
+}
+
+export type OwnerChart = {
+  days:number;
+  bucketDays:number;
+  points:OwnerChartPoint[];
+}
+
+export type OwnerRecentBookings = {
+  id:number;
+  serviceName:string;
+  imageUrl:string | null;
+  customerName: string;
+  status:BookingStatus;
+  secondsAgo:number;
+}
+
+export type OwnerTopService = {
+  id: number;
+  name: string;
+  imageUrl: string | null;
+  bookings: number;
+};

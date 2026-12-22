@@ -3,8 +3,12 @@ import { CalendarDays,ChevronDown,DollarSign,Star,Users } from "lucide-react";
 import { api } from "../api";
 import { useAuth } from "../auth/AuthContext";
 import { CURRENCY_SYMBOL } from "../price-units";
-import type { OwnerStats } from "../types";
+import type { OwnerStats,OwnerChart } from "../types";
 import StatCard from "../components/StatCard";
+import BookingsChart from "../components/BookingsChart";
+import RecentBookings from "../components/RecentBookings";
+import TopServices from "../components/TopServices";
+import GrowBusinessCard from "../components/GrowBusinessCard";
 
 const PERIODS = [
     { value:7,label:"Last 7 Days"},
@@ -21,6 +25,9 @@ export default function OwnerDashboard(){
     const [loading,setLoading]= useState(true);
     const [error,setError]= useState("");
 
+    const [chart,setChart]= useState<OwnerChart | null>(null);
+    const [chartError,setChartError]= useState("");
+
     useEffect(()=>{
         const controller = new AbortController();
         setLoading(true);
@@ -34,6 +41,20 @@ export default function OwnerDashboard(){
         })
         .finally(()=>{
             if(!controller.signal.aborted) setLoading(false);
+        });
+
+        return ()=> controller.abort();
+    },[days])
+
+    useEffect(()=>{
+        const controller = new AbortController();
+        setChartError("");
+
+        api<OwnerChart>(`/bookings/owner/chart?days=${days}`,{signal:controller.signal})
+        .then(setChart)
+        .catch((err)=>{
+            if((err as Error).name === "AbortError") return;
+            setChartError((err as Error).message);
         });
 
         return ()=> controller.abort();
@@ -100,6 +121,7 @@ export default function OwnerDashboard(){
                 up={(stats.totalBookings.change ?? 0) >= 0}
                 color="#2563eb"
                 sparkId="spark-bookings"
+                series={chart?.points.map((p) => p.bookings)}
             />
 
             <StatCard
@@ -111,6 +133,7 @@ export default function OwnerDashboard(){
             up={(stats.totalEarnings.change ?? 0) >= 0}
             color="#1b9aaa"
             sparkId="spark-earnings"
+            series={chart?.points.map((p) => p.earnings)}
           />
 
           <StatCard
@@ -122,6 +145,7 @@ export default function OwnerDashboard(){
             up={(stats.totalCustomers.change ?? 0) >= 0}
             color="#8b5cf6"
             sparkId="spark-customers"
+            series={chart?.points.map((p) => p.customers)}
           />
 
           <StatCard
@@ -145,6 +169,27 @@ export default function OwnerDashboard(){
     
             </div>
             )}
+
+           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+              <section className="rounded-2xl bg-white p-5 shadow-sm">
+                <h2 className="mb-4 text-lg font-semibold text-navy">Bookings Overview</h2>
+                {chartError ? (
+                  <p className="text-sm text-red-600">{chartError}</p>
+                ) : chart ? (
+                  <BookingsChart chart={chart} />
+                ) : (
+                  <div className="h-72 animate-pulse rounded-xl bg-surface" />
+                )}
+              </section>
+            
+              <RecentBookings />
+        </div>
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+         <TopServices days={days} />
+          <GrowBusinessCard />
+        </div>
+
         </div>
     )
 
