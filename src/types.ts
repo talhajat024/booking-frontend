@@ -130,4 +130,5 @@ export type OwnerService = {
   priceUnit: PriceUnit;
   imageUrl: string | null;
   status: ServiceStatus;
+  createdAt: string;
 };

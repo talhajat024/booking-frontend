@@ -1,12 +1,13 @@
 import { useEffect,useState } from "react";
-import { Ellipsis,Eye,LayoutGrid,Pencil,Plus,ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { Box, CalendarDays, ChevronLeft, ChevronRight, Ellipsis, Eye, LayoutGrid, Pencil, Plus, Search, Star } from "lucide-react";
 import { api } from "../api";
 import { cardImage } from "../image-url";
 import { PRICE_UNIT_LABELS,CURRENCY_SYMBOL } from "../price-units";
 import { CATEGORY_ICONS } from "../category-icons";
 import { CATEGORY_LABELS } from "../categories";
 import type { BusinessCategory } from "../categories";
-import type { OwnerBusiness, OwnerService, ServiceStatus } from "../types";
+import type { OwnerBusiness, OwnerChart, OwnerService, OwnerStats, ServiceStatus } from "../types";
+import StatCard from "../components/StatCard";
 
 const CATEGORY_BADGE:Record<BusinessCategory,string>={
     home: "bg-blue-50 text-brand",
@@ -45,6 +46,35 @@ export default function OwnerServices(){
     const [services, setServices] = useState<OwnerService[]>([]);
     const [loading,setLoading]= useState(true);
     const [error,setError]=useState("");
+
+    const [stats, setStats] = useState<OwnerStats | null>(null);
+    const [chart, setChart] = useState<OwnerChart | null>(null);
+    const [statsError, setStatsError] = useState("");
+    
+   useEffect(() => {
+     if (businessId === null) return;
+     const controller = new AbortController();
+     const options = { signal: controller.signal };
+     const query = `days=30&businessId=${businessId}`;
+    
+     setStats(null);
+     setChart(null);
+     setStatsError("");
+    
+     Promise.all([
+       api<OwnerStats>(`/bookings/owner/stats?${query}`, options),
+       api<OwnerChart>(`/bookings/owner/chart?${query}`, options),
+     ])
+       .then(([s, c]) => {
+         setStats(s);
+         setChart(c);
+       })
+       .catch((err) => {
+         if ((err as Error).name === "AbortError") return;
+         setStatsError((err as Error).message);
+       });
+      return () => controller.abort();
+    }, [businessId]);
 
     useEffect(()=>{
         const controller = new AbortController();
@@ -98,6 +128,14 @@ export default function OwnerServices(){
     const start = (currentPage - 1) * PAGE_SIZE;
     const visible = filtered.slice(start, start + PAGE_SIZE);
 
+    const monthAgo = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const newCount = services.filter(
+      (s) => new Date(s.createdAt.replace(" ", "T")).getTime() >= monthAgo,
+    ).length;
+    const bookingsChange = stats?.totalBookings.change ?? null;
+    const rating = stats?.averageRating.value ?? null;
+    const ratingChange = stats?.averageRating.change ?? null;
+
     return (
         <div>
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -139,7 +177,34 @@ export default function OwnerServices(){
             {!loading && !error && businesses.length === 0 && (
               <p className="mt-6 text-slate-500">You don't have a business yet.</p>
             )}
-            {!loading && !error && business && services.length === 0 && (
+          
+
+            {statsError && <p className="mt-6 text-sm text-red-600">{statsError}</p>}
+            {!loading && !error && business && (
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                <StatCard icon={Box} iconClass="bg-blue-100 text-brand" label="Total Services"
+                  value={String(services.length)}
+                  changeText={newCount > 0 ? `${newCount} new` : null} up
+                  color="#2563eb" sparkId="services-spark-total" />
+                <StatCard icon={CalendarDays} iconClass="bg-blue-100 text-brand" label="Total Bookings"
+                  value={stats ? String(stats.totalBookings.value) : "—"}
+                  changeText={bookingsChange === null ? null : `${Math.abs(bookingsChange)}%`}
+                  up={(bookingsChange ?? 0) >= 0}
+                  color="#1b9aaa" sparkId="services-spark-bookings"
+                  series={chart?.points.map((p) => p.bookings)} />
+                <StatCard icon={Star} iconClass="bg-amber-100 text-amber-500" label="Average Rating"
+                  value={rating === null ? "—" : rating.toFixed(1)}
+                  changeText={ratingChange === null ? null : Math.abs(ratingChange).toFixed(1)}
+                  up={(ratingChange ?? 0) >= 0}
+                  color="#8b5cf6" sparkId="services-spark-rating" />
+                {/* DEMO: views are not tracked yet */}
+                <StatCard icon={Eye} iconClass="bg-blue-100 text-brand" label="Total Views"
+                  value="12.5K" changeText="18%" up
+                  color="#f59e0b" sparkId="services-spark-views" />
+              </div>
+            )}
+
+              {!loading && !error && business && services.length === 0 && (
               <p className="mt-6 text-slate-500">No services yet.</p>
             )}
 
