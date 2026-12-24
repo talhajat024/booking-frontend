@@ -112,3 +112,22 @@ export type OwnerTopService = {
   imageUrl: string | null;
   bookings: number;
 };
+
+export type OwnerBusiness = {
+  id: number;
+  name: string;
+  category: BusinessCategory;
+};
+
+export type ServiceStatus = 'active' | 'draft' | 'inactive';
+
+export type OwnerService = {
+  id: number;
+  businessId: number;
+  name: string;
+  durationMinutes: number;
+  price: number;
+  priceUnit: PriceUnit;
+  imageUrl: string | null;
+  status: ServiceStatus;
+};

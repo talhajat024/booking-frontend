@@ -64,7 +64,7 @@ export default function CancelBookingModal({booking:b,onClose,onCancelled}:Props
           >
             <X size={18} />
           </button>
-        </div>.
+        </div>
 
          <div className="mt-4 rounded-xl bg-slate-50 p-4">
           <p className="font-semibold text-navy">{b.serviceName}</p>
