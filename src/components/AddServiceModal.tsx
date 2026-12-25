@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { Sparkles, X } from "lucide-react";
 import { Input } from "./ui/Input";
 import { Button } from "./ui/Button";
 import { CURRENCY_SYMBOL, PRICE_UNIT_LABELS } from "../price-units";
 import { api } from "../api";
-import type { OwnerService, PriceUnit } from "../types";
+import type { DescriptionDraft, OwnerService, PriceUnit } from "../types";
 
 type Props = {
   businessId: number;
@@ -13,6 +13,7 @@ type Props = {
 };
 
 export default function AddServiceModal({ businessId, onClose, onCreated }: Props) {
+
   const [name, setName] = useState("");
   const [duration, setDuration] = useState("60");
   const [price, setPrice] = useState("");
@@ -20,6 +21,8 @@ export default function AddServiceModal({ businessId, onClose, onCreated }: Prop
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [drafting, setDrafting] = useState(false);
+  const [draftError, setDraftError] = useState("");
 
  useEffect(() => {
   function onKeyDown(e: KeyboardEvent) {
@@ -48,6 +51,23 @@ async function handleSubmit(e: { preventDefault: () => void }) {
   } catch (err) {
     setError((err as Error).message);
     setSubmitting(false);
+  }
+}
+
+async function handleDraft() {
+  if (description.trim() && !window.confirm("Replace your current description?")) return;
+  setDrafting(true);
+  setDraftError("");
+  try {
+    const draft = await api<DescriptionDraft>(
+      `/businesses/${businessId}/services/description-draft`,
+      { method: "POST", body: JSON.stringify({ name: name.trim() }) },
+    );
+    setDescription(draft.description);
+  } catch (err) {
+    setDraftError((err as Error).message);
+  } finally {
+    setDrafting(false);
   }
 }
 
@@ -94,16 +114,24 @@ async function handleSubmit(e: { preventDefault: () => void }) {
           </div>
 
           <div>
-            <label htmlFor="description" className="mb-1 block text-sm font-medium text-navy">
+          <div className="mb-1 flex items-center justify-between">
+            <label htmlFor="description" className="block text-sm font-medium text-navy">
               Description (optional)
             </label>
-            <textarea id="description" rows={3} maxLength={1000}
-              value={description} onChange={(e) => setDescription(e.target.value)}
-              className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20" />
+            <button type="button" onClick={handleDraft}
+              disabled={!name.trim() || drafting || submitting}
+              className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:no-underline">
+              <Sparkles size={14} /> {drafting ? "Drafting…" : "Draft with AI"}
+            </button>
           </div>
+          <textarea id="description" rows={4} maxLength={1000} readOnly={drafting}
+            value={description} onChange={(e) => setDescription(e.target.value)}
+            className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20" />
+          {draftError && <p className="mt-1 text-sm text-red-600">{draftError}</p>}
+        </div>
 
           {error && <p className="text-sm text-red-600">{error}</p>}
-        <Button type="submit" loading={submitting}>Save Service</Button>
+        <Button type="submit" loading={submitting} disabled={drafting}>Save Service</Button>
         </form>
       </div>
     </div>

@@ -133,3 +133,7 @@ export type OwnerService = {
   createdAt: string;
   description: string | null;
 };
+
+export type DescriptionDraft = {
+  description: string;
+};
