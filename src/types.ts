@@ -137,3 +137,11 @@ export type OwnerService = {
 export type DescriptionDraft = {
   description: string;
 };
+
+export type SearchFilters = {
+  q?: string;
+  category?: BusinessCategory;
+  city?: string;
+  maxPrice?: number;
+  sort?: 'popular' | 'rating' | 'price_asc' | 'price_desc' | 'newest';
+};

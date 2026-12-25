@@ -25,6 +25,11 @@ const SELECT_CLASS =
 
 const PAGE_SIZE = 12;
 
+function toPrice(value: string): number | null {
+  const n = Number(value);
+  return value !== "" && n >= 0 ? n : null;
+}
+
 export default function BrowseServices() {
   const [params, setParams] = useSearchParams();
   const q = params.get("q") ?? "";
@@ -35,12 +40,24 @@ export default function BrowseServices() {
   const minPriceParam = params.get("minPrice") ?? "";
   const maxPriceParam = params.get("maxPrice") ?? "";
 
-  const priceRange =
-    PRICE_RANGES.find(
-      (r) =>
-        String(r.min ?? "") === minPriceParam &&
-        String(r.max ?? "") === maxPriceParam,
-    ) ?? PRICE_RANGES[0];
+
+    const preset = PRICE_RANGES.find(
+    (r) =>
+      String(r.min ?? "") === minPriceParam &&
+      String(r.max ?? "") === maxPriceParam,
+  );
+  const minPrice = toPrice(minPriceParam);
+  const maxPrice = toPrice(maxPriceParam);
+  const isCustomPrice = !preset && (minPrice !== null || maxPrice !== null);
+  const priceId = isCustomPrice ? "custom" : (preset?.id ?? "any");
+  const customLabel =
+    minPrice === null
+      ? `Up to ${CURRENCY_SYMBOL}${maxPrice}`
+      : maxPrice === null
+        ? `From ${CURRENCY_SYMBOL}${minPrice}`
+        : `${CURRENCY_SYMBOL}${minPrice} – ${CURRENCY_SYMBOL}${maxPrice}`;
+
+
   const minRating =
     RATING_OPTIONS.find((o) => o.value === params.get("minRating"))?.value ??
     "";
@@ -68,7 +85,7 @@ export default function BrowseServices() {
     q !== "" ||
     category !== null ||
     city !== "" ||
-    priceRange.id !== "any" ||
+    priceId !== "any" ||
     minRating !== "";
 
   function clearFilters() {
@@ -151,8 +168,8 @@ export default function BrowseServices() {
     if (q) qs.set("q", q);
     if (category) qs.set("category", category);
     if (city) qs.set("city", city);
-    if (priceRange.min !== null) qs.set("minPrice", String(priceRange.min));
-    if (priceRange.max !== null) qs.set("maxPrice", String(priceRange.max));
+       if (minPrice !== null) qs.set("minPrice", String(minPrice));
+    if (maxPrice !== null) qs.set("maxPrice", String(maxPrice));
     if (minRating) qs.set("minRating", minRating);
     qs.set("sort", sort);
     qs.set("page", String(page));
@@ -174,7 +191,7 @@ export default function BrowseServices() {
       });
 
     return () => controller.abort();
-  }, [q, category, city, priceRange.id, minRating, sort, page]);
+  }, [q, category, city, minPrice, maxPrice, minRating, sort, page]);
 
   return (
     <div>
@@ -313,9 +330,10 @@ export default function BrowseServices() {
                 <select
                   id="f-price"
                   name="price"
-                  defaultValue={priceRange.id}
+                 defaultValue={priceId}
                   className={SELECT_CLASS}
                 >
+                  {isCustomPrice && <option value="custom">{customLabel}</option>}
                   {PRICE_RANGES.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.label}
