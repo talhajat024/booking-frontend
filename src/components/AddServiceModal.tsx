@@ -1,0 +1,111 @@
+import { useEffect, useState } from "react";
+import { X } from "lucide-react";
+import { Input } from "./ui/Input";
+import { Button } from "./ui/Button";
+import { CURRENCY_SYMBOL, PRICE_UNIT_LABELS } from "../price-units";
+import { api } from "../api";
+import type { OwnerService, PriceUnit } from "../types";
+
+type Props = {
+  businessId: number;
+  onClose: () => void;
+  onCreated: (service: OwnerService) => void;
+};
+
+export default function AddServiceModal({ businessId, onClose, onCreated }: Props) {
+  const [name, setName] = useState("");
+  const [duration, setDuration] = useState("60");
+  const [price, setPrice] = useState("");
+  const [priceUnit, setPriceUnit] = useState<PriceUnit>("session");
+  const [description, setDescription] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+ useEffect(() => {
+  function onKeyDown(e: KeyboardEvent) {
+    if (e.key === "Escape" && !submitting) onClose();
+  }
+  document.addEventListener("keydown", onKeyDown);
+  return () => document.removeEventListener("keydown", onKeyDown);
+}, [submitting, onClose]);
+
+async function handleSubmit(e: { preventDefault: () => void }) {
+  e.preventDefault();
+  setSubmitting(true);
+  setError("");
+  try {
+    const created = await api<OwnerService>(`/businesses/${businessId}/services`, {
+      method: "POST",
+      body: JSON.stringify({
+        name: name.trim(),
+        durationMinutes: Number(duration),
+        price: Number(price),
+        priceUnit,
+        description: description.trim() || undefined,
+      }),
+    });
+    onCreated(created);
+  } catch (err) {
+    setError((err as Error).message);
+    setSubmitting(false);
+  }
+}
+
+  return (
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-navy/40 p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-service-title"
+        className="max-h-full w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-lg"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <h2 id="add-service-title" className="text-xl font-bold text-navy">
+            Add New Service
+          </h2>
+          <button type="button" onClick={onClose} aria-label="Close"
+            className="rounded-full p-1 text-slate-500 hover:bg-slate-100" disabled={submitting}>
+            <X size={18} />
+          </button>
+        </div>
+
+        <form className="mt-4 space-y-4" onSubmit={handleSubmit}>
+          <Input label="Service name" name="name" required maxLength={150}
+            value={name} onChange={(e) => setName(e.target.value)} />
+
+          <Input label="Duration (minutes)" name="duration" type="number" required
+            min={5} step={1} value={duration} onChange={(e) => setDuration(e.target.value)} />
+
+          <div className="grid grid-cols-2 gap-3">
+            <Input label={`Price (${CURRENCY_SYMBOL})`} name="price" type="number" required
+              min={0} step={0.01} value={price} onChange={(e) => setPrice(e.target.value)} />
+            <div>
+              <label htmlFor="priceUnit" className="mb-1 block text-sm font-medium text-navy">
+                Price unit
+              </label>
+              <select id="priceUnit" value={priceUnit}
+                onChange={(e) => setPriceUnit(e.target.value as PriceUnit)}
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20">
+                {Object.entries(PRICE_UNIT_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="description" className="mb-1 block text-sm font-medium text-navy">
+              Description (optional)
+            </label>
+            <textarea id="description" rows={3} maxLength={1000}
+              value={description} onChange={(e) => setDescription(e.target.value)}
+              className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20" />
+          </div>
+
+          {error && <p className="text-sm text-red-600">{error}</p>}
+        <Button type="submit" loading={submitting}>Save Service</Button>
+        </form>
+      </div>
+    </div>
+  );
+}

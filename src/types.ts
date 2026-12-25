@@ -131,4 +131,5 @@ export type OwnerService = {
   imageUrl: string | null;
   status: ServiceStatus;
   createdAt: string;
+  description: string | null;
 };

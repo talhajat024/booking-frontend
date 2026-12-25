@@ -8,6 +8,7 @@ import { CATEGORY_LABELS } from "../categories";
 import type { BusinessCategory } from "../categories";
 import type { OwnerBusiness, OwnerChart, OwnerService, OwnerStats, ServiceStatus } from "../types";
 import StatCard from "../components/StatCard";
+import AddServiceModal from "../components/AddServiceModal";
 
 const CATEGORY_BADGE:Record<BusinessCategory,string>={
     home: "bg-blue-50 text-brand",
@@ -46,6 +47,7 @@ export default function OwnerServices(){
     const [services, setServices] = useState<OwnerService[]>([]);
     const [loading,setLoading]= useState(true);
     const [error,setError]=useState("");
+    const [adding, setAdding] = useState(false);
 
     const [stats, setStats] = useState<OwnerStats | null>(null);
     const [chart, setChart] = useState<OwnerChart | null>(null);
@@ -161,10 +163,10 @@ export default function OwnerServices(){
                     ))}
                   </select>
                 )}  
-                 <button
+                <button
                   type="button"
-                  disabled
-                  title="Coming soon"
+                  disabled={!business}
+                  onClick={() => setAdding(true)}
                   className="inline-flex items-center gap-2 rounded-lg bg-navy px-5 py-3 text-sm font-semibold text-white disabled:opacity-60"
                 >
                   <Plus size={18} /> Add New Service
@@ -271,7 +273,12 @@ export default function OwnerServices(){
                             <LayoutGrid size={22} className="text-brand/40" />
                           )}
                         </div>
-                        <p className="font-semibold text-navy">{s.name}</p>
+                        <div className="max-w-xs">
+                          <p className="font-semibold text-navy">{s.name}</p>
+                          {s.description && (
+                            <p className="mt-1 line-clamp-2 text-sm text-slate-500">{s.description}</p>
+                          )}
+                        </div>
                       </div>
                     </td>
                     <td className="px-5 py-3">
@@ -338,6 +345,16 @@ export default function OwnerServices(){
         </div>
         </div>
       )}
+      {adding && business && (
+          <AddServiceModal
+            businessId={business.id}
+            onClose={() => setAdding(false)}
+            onCreated={(service) => {
+              setServices((list) => [...list, service]);
+              setAdding(false);
+            }}
+          />
+        )}
         </div>
 
     )
