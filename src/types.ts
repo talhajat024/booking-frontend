@@ -149,3 +149,8 @@ export type SearchFilters = {
 export type ReviewSummary = {
   summary: string | null;
 };
+
+export type AssistantReply = {
+  reply: string;
+  services: ServiceListItem[];
+};
