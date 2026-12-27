@@ -145,3 +145,7 @@ export type SearchFilters = {
   maxPrice?: number;
   sort?: 'popular' | 'rating' | 'price_asc' | 'price_desc' | 'newest';
 };
+
+export type ReviewSummary = {
+  summary: string | null;
+};

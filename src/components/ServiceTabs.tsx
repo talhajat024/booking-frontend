@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import ReviewsList from "./ReviewsList";
+import ReviewSummaryCard from "./ReviewSummaryCard";
 
 const TABS = ["about", "features", "reviews", "faq"] as const;
 type Tab = (typeof TABS)[number];
@@ -93,7 +94,12 @@ export default function ServiceTabs({serviceId,reviewCount}:Props){
         )}
 
        
-        {tab === "reviews" && <ReviewsList serviceId={serviceId} />}
+               {tab === "reviews" && (
+          <>
+            <ReviewSummaryCard serviceId={serviceId} />
+            <ReviewsList serviceId={serviceId} />
+          </>
+        )}
 
         {tab === "faq" && (
           <dl className="space-y-4">
