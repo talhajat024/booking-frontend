@@ -3,7 +3,7 @@ import { Bot, CircleDollarSign, Paperclip, Scissors, Search, Send, Star } from "
 import { api } from "../api";
 import { useAuth } from "../auth/AuthContext";
 import AssistantServiceCard from "./AssistantServiceCard";
-import type { AssistantReply, ServiceListItem } from "../types";
+import type { AssistantReply, ServiceListItem,ChatTurn } from "../types";
 
 type Message = { from: "user" | "ai"; text: string; services?: ServiceListItem[] };
 
@@ -29,6 +29,9 @@ export default function AssistantChat(){
 
   async function ask(question: string) {
     if (!question || loading) return;
+    const history: ChatTurn[] = messages
+      .slice(-6)
+      .map((m) => ({ from: m.from, text: m.text.slice(0, 1000) }));
     setMessages((prev) => [...prev, { from: "user", text: question }]);
     setText("");
     setError("");
@@ -36,7 +39,7 @@ export default function AssistantChat(){
     try {
             const { reply, services } = await api<AssistantReply>("/services/assistant", {
         method: "POST",
-        body: JSON.stringify({ text: question }),
+        body: JSON.stringify({ text: question, history }),
       });
       setMessages((prev) => [...prev, { from: "ai", text: reply, services }]);
     } catch (err) {

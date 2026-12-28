@@ -154,3 +154,8 @@ export type AssistantReply = {
   reply: string;
   services: ServiceListItem[];
 };
+
+export type ChatTurn = {
+  from: "user" | "ai";
+  text: string;
+};
