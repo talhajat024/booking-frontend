@@ -169,3 +169,17 @@ export type ChatTurn = {
 export type OwnerAssistantReply = {
   reply: string;
 };
+
+export type OwnerBookingListItem = {
+  id: number;
+  startTime: string;
+  endTime: string;
+  status: BookingStatus;
+  serviceName: string;
+  imageUrl: string | null;
+  price: number;
+  customerName: string;
+  businessName: string;
+  businessCity: string | null;
+  cancellationReason: string | null;
+};

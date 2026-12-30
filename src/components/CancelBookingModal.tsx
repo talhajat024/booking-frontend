@@ -6,13 +6,20 @@ import type { Booking,BookingListItem } from "../types";
 
 const MAX_REASON = 500;
 
+// type Props = {
+//     booking:BookingListItem;
+//     onClose:()=> void;
+//     onCancelled:(id:number)=> void;
+// }
+
 type Props = {
-    booking:BookingListItem;
-    onClose:()=> void;
-    onCancelled:(id:number)=> void;
+    booking: Pick<BookingListItem, "id" | "serviceName" | "businessName" | "startTime" | "endTime">;
+    reasonPlaceholder?: string;
+    onClose: () => void;
+    onCancelled: (id: number) => void;
 }
 
-export default function CancelBookingModal({booking:b,onClose,onCancelled}:Props){
+export default function CancelBookingModal({booking:b,reasonPlaceholder = "Let the provider know why you're cancelling",onClose,onCancelled}:Props){
 
     const [reason,setReason]= useState("");
     const [submitting,setSubmitting]= useState(false);
@@ -91,7 +98,7 @@ export default function CancelBookingModal({booking:b,onClose,onCancelled}:Props
           onChange={(e) => setReason(e.target.value)}
           maxLength={MAX_REASON}
           rows={3}
-          placeholder="Let the provider know why you're cancelling"
+          placeholder={reasonPlaceholder}
           className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
         />
         <p className="mt-1 text-right text-xs text-slate-500">
