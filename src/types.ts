@@ -150,12 +150,22 @@ export type ReviewSummary = {
   summary: string | null;
 };
 
+export type BookingProposal = {
+  serviceId: number;
+  start: string; // "YYYY-MM-DD HH:MM"
+};
+
 export type AssistantReply = {
   reply: string;
   services: ServiceListItem[];
+  proposal: BookingProposal | null;
 };
 
 export type ChatTurn = {
   from: "user" | "ai";
   text: string;
+};
+
+export type OwnerAssistantReply = {
+  reply: string;
 };

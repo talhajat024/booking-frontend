@@ -3,9 +3,11 @@ import { Bot, CircleDollarSign, Paperclip, Scissors, Search, Send, Star } from "
 import { api } from "../api";
 import { useAuth } from "../auth/AuthContext";
 import AssistantServiceCard from "./AssistantServiceCard";
-import type { AssistantReply, ServiceListItem,ChatTurn } from "../types";
+import BookingProposalCard from "./BookingProposalCard";
+import type { AssistantReply, BookingProposal, ServiceListItem, ChatTurn } from "../types";
 
-type Message = { from: "user" | "ai"; text: string; services?: ServiceListItem[] };
+
+type Message = { from: "user" | "ai"; text: string; services?: ServiceListItem[]; proposal?: BookingProposal | null };
 
 const SUGGESTIONS = [
   { text: "Find a haircut in Lahore", icon: Scissors },
@@ -37,11 +39,11 @@ export default function AssistantChat(){
     setError("");
     setLoading(true);
     try {
-            const { reply, services } = await api<AssistantReply>("/services/assistant", {
+        const { reply, services, proposal } = await api<AssistantReply>("/services/assistant", {
         method: "POST",
         body: JSON.stringify({ text: question, history }),
       });
-      setMessages((prev) => [...prev, { from: "ai", text: reply, services }]);
+      setMessages((prev) => [...prev, { from: "ai", text: reply, services, proposal }]);
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -113,6 +115,12 @@ export default function AssistantChat(){
                 <div className="max-w-[80%] space-y-2 rounded-2xl bg-surface p-3">
                   <p className="px-1 text-sm text-navy">{m.text}</p>
                   {m.services?.map((s) => <AssistantServiceCard key={s.id} service={s} />)}
+                  {m.proposal && user?.role === "customer" && (
+                    <BookingProposalCard
+                      proposal={m.proposal}
+                      service={m.services?.find((s) => s.id === m.proposal?.serviceId)}
+                    />
+                  )}
                 </div>
               </div>
             ),

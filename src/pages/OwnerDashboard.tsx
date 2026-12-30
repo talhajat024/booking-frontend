@@ -9,6 +9,7 @@ import BookingsChart from "../components/BookingsChart";
 import RecentBookings from "../components/RecentBookings";
 import TopServices from "../components/TopServices";
 import GrowBusinessCard from "../components/GrowBusinessCard";
+import OwnerAssistant from "../components/OwnerAssistant";
 
 const PERIODS = [
     { value:7,label:"Last 7 Days"},
@@ -75,7 +76,7 @@ export default function OwnerDashboard(){
                      Here's how your business is performing today.
                     </p>
                 </div>
-
+                 <div className="flex flex-wrap items-center gap-3">
                 <label className="relative flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-navy shadow-sm">
                     <CalendarDays size={18} className="text-slate-600" />
                     <select value={days} onChange={(e)=> setDays(Number(e.target.value))}
@@ -90,6 +91,8 @@ export default function OwnerDashboard(){
                     className="pointer-events-none absolute right-3 text-slate-500"
                     />
                 </label>
+                <OwnerAssistant />
+                </div>
             </div>
 
             {error && <p className="mt-6 text-red-600">{error}</p>}
