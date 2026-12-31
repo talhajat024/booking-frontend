@@ -23,6 +23,8 @@ import SidebarIllustration from "./SidebarIllustration";
 import { api } from "../api";
 import type { OwnerStats } from "../types";
 
+export type OwnerLayoutContext = { refreshBadge: () => void };
+
 type NavItem = {
   to: string;
   label: string;
@@ -66,6 +68,7 @@ export default function OwnerLayout() {
   }, []);
 
   const [upcoming, setUpcoming] = useState(0);
+  const [badgeKey, setBadgeKey] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -75,7 +78,7 @@ export default function OwnerLayout() {
       .then((s) => setUpcoming(s.upcomingBookings))
       .catch(() => setUpcoming(0));
     return () => controller.abort();
-  }, []);
+  }, [badgeKey]);
 
   if (!user) return null;
 
@@ -221,7 +224,8 @@ export default function OwnerLayout() {
         </nav>
 
         <main className="w-full flex-1 p-6 lg:p-8">
-          <Outlet />
+          {/* <Outlet /> */}
+          <Outlet context={{ refreshBadge: () => setBadgeKey((k) => k + 1) } satisfies OwnerLayoutContext} />
         </main>
       </div>
     </div>

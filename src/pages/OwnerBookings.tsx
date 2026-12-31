@@ -8,6 +8,8 @@ import CancelBookingModal from "../components/CancelBookingModal";
 import type { BookingStatus, OwnerBookingListItem, OwnerChart, OwnerStats } from "../types";
 import StatCard from "../components/StatCard";
 import RescheduleBookingModal from "../components/RescheduleBookingModal";
+import { useOutletContext } from "react-router-dom";
+import type { OwnerLayoutContext } from "../components/OwnerLayout";
 
 
 const STATUS_LABEL: Record<BookingStatus, string> = {
@@ -28,6 +30,8 @@ const TAB_LABEL: Record<Tab, string> = { all: "All Bookings", ...STATUS_LABEL };
 const PAGE_SIZE = 10;
 
 export default function OwnerBookings(){
+
+    const { refreshBadge } = useOutletContext<OwnerLayoutContext>();
 
     const [bookings,setBookings]= useState<OwnerBookingListItem[]>([]);
     const [loading,setLoading]= useState(true);
@@ -310,7 +314,7 @@ export default function OwnerBookings(){
       booking={cancelling}
       reasonPlaceholder="Why are you cancelling this booking?"
       onClose={() => setCancelling(null)}
-      onCancelled={() => { setCancelling(null); setReloadKey((k) => k + 1); }}
+      onCancelled={() => { setCancelling(null); setReloadKey((k) => k + 1); refreshBadge();}}
     />
   )}
 
