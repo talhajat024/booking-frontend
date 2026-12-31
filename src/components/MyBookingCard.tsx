@@ -107,6 +107,7 @@ export default function MyBookingCard({booking:b,onCancel,onReview,onReschedule}
 
             {b.status === "upcoming" && (
             <>
+              {b.canReschedule && (
               <button
                 type="button"
                 onClick={() => onReschedule(b)}
@@ -114,6 +115,7 @@ export default function MyBookingCard({booking:b,onCancel,onReview,onReschedule}
               >
                 <CalendarClock size={16} /> Reschedule
               </button>
+            )}
               <button
                 type="button"
                 onClick={() => onCancel(b)}

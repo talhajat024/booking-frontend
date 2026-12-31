@@ -51,6 +51,7 @@ export type BookingListItem = {
   startTime: string; // "YYYY-MM-DD HH:MM:SS", local wall-clock
   endTime: string;
   status: BookingStatus;
+  canReschedule: boolean;
   serviceId: number;
   serviceName: string;
   price: number;
@@ -175,6 +176,7 @@ export type OwnerBookingListItem = {
   startTime: string;
   endTime: string;
   status: BookingStatus;
+  canReschedule: boolean;
   serviceName: string;
   imageUrl: string | null;
   price: number;

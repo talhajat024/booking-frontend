@@ -256,11 +256,11 @@ export default function OwnerBookings(){
                   </button>
                   {menuId === b.id && (
                     <div className="absolute right-0 z-10 mt-1 w-44 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
-                      <button type="button"
+                      {b.canReschedule && (<button type="button"
                         onClick={() => { setRescheduling(b); setMenuId(null); }}
                         className="w-full rounded-lg px-3 py-2 text-left text-sm text-navy hover:bg-slate-50">
                         Reschedule
-                      </button>
+                      </button>)}
                       <button type="button"
                         onClick={() => { setCancelling(b); setMenuId(null); }}
                         className="w-full rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">
