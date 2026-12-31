@@ -1,4 +1,4 @@
-import { use, useEffect,useState } from "react";
+import {  useEffect,useState } from "react";
 import { X } from "lucide-react";
 import { api } from "../api";
 import { formatDate,formatTime,to12h,todayLocal } from "../format";
@@ -7,7 +7,7 @@ import type { Booking,BookingListItem,Slot } from "../types";
 type Props = {
     booking: Pick<BookingListItem, "id" | "serviceName" | "startTime">;
     onClose: () => void;
-    onRescheduled: () => void;
+    onRescheduled: (updated: Booking) => void;
 }
 
 export default function RescheduleBookingModal({booking:b,onClose,onRescheduled}:Props){
@@ -53,11 +53,11 @@ export default function RescheduleBookingModal({booking:b,onClose,onRescheduled}
         setSubmitting(true);
         setSaveError("");
         try {
-          await api<Booking>(`/bookings/${b.id}/reschedule`, {
-            method: "PATCH",
-            body: JSON.stringify({ startTime: `${date} ${selected}` }),
-          });
-          onRescheduled();
+          const updated = await api<Booking>(`/bookings/${b.id}/reschedule`, {
+          method: "PATCH",
+          body: JSON.stringify({ startTime: `${date} ${selected}` }),
+        });
+        onRescheduled(updated);
         } catch (err) {
           setSaveError((err as Error).message);
           setSubmitting(false);

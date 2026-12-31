@@ -8,7 +8,8 @@ import {
   RefreshCw,
   Trash2,
   Check,
-  Star
+  Star,
+  CalendarClock
 } from "lucide-react";
 
 import { PRICE_UNIT_LABELS, CURRENCY_SYMBOL } from "../price-units";
@@ -28,9 +29,14 @@ const STATUS_BADGE: Record<BookingStatus, string> = {
   cancelled: "bg-white text-red-600 border-red-200",
 };
 
-type Props = { booking: BookingListItem, onCancel: (booking: BookingListItem) => void; onReview:(booking:BookingListItem)=> void; };
+type Props = { 
+  booking: BookingListItem, 
+  onCancel: (booking: BookingListItem) => void;
+   onReview:(booking:BookingListItem)=> void;
+   onReschedule: (booking: BookingListItem) => void;
+  };
 
-export default function MyBookingCard({booking:b,onCancel,onReview}:Props){
+export default function MyBookingCard({booking:b,onCancel,onReview,onReschedule}:Props){
     return(
         <article className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm md:flex-row md:items-center">
             <div className="relative aspect-3/2 w-full shrink-0 overflow-hidden rounded-xl bg-linear-to-br from-blue-50 to-blue-100 md:w-52">
@@ -99,16 +105,24 @@ export default function MyBookingCard({booking:b,onCancel,onReview}:Props){
                View Details <ArrowRight size={16} />
              </Link>
 
-             {b.status === "upcoming" && (
-              
-               <button
-                 type="button"
-                 onClick={()=> onCancel(b)}
-                 className="flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-100"
-               >
-                 <Trash2 size={16} /> Cancel Booking
-               </button>
-             )}
+            {b.status === "upcoming" && (
+            <>
+              <button
+                type="button"
+                onClick={() => onReschedule(b)}
+                className="flex items-center justify-center gap-2 rounded-lg border border-brand bg-white px-4 py-2 text-sm font-medium text-brand hover:bg-blue-50"
+              >
+                <CalendarClock size={16} /> Reschedule
+              </button>
+              <button
+                type="button"
+                onClick={() => onCancel(b)}
+                className="flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-100"
+              >
+                <Trash2 size={16} /> Cancel Booking
+              </button>
+            </>
+          )}
 
              {b.status === "completed" && (
             <>

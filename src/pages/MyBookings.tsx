@@ -4,9 +4,10 @@ import { api } from "../api";
 import BookingsSidebar from "../components/BookingsSidebar";
 import type { BookingFilter } from "../components/BookingsSidebar";
 import MyBookingCard from "../components/MyBookingCard";
-import type { BookingListItem } from "../types";
 import CancelBookingModal from "../components/CancelBookingModal";
 import ReviewModal from "../components/ReviewModal";
+import RescheduleBookingModal from "../components/RescheduleBookingModal";
+import type { Booking, BookingListItem } from "../types";
 
 const FILTERS: BookingFilter[] = ["all", "upcoming", "completed", "cancelled"];
 
@@ -21,6 +22,7 @@ export default function MyBookings() {
   const filter = FILTERS.find((f) => f === params.get("status")) ?? "all";
 
   const [cancelling,setCancelling] = useState<BookingListItem | null>(null);
+  const [rescheduling, setRescheduling] = useState<BookingListItem | null>(null);
   const [reviewing, setReviewing] = useState<BookingListItem | null>(null);
   const [notice,setNotice] = useState("");
 
@@ -89,20 +91,37 @@ export default function MyBookings() {
   );
   setCancelling(null);
   setNotice("Your booking has been cancelled.");
-}
+  }
 
-function openReview(b: BookingListItem) {
-  setNotice("");
-  setReviewing(b);
-}
+  function openReschedule(b:BookingListItem){
+    setNotice("");
+    setRescheduling(b);
+  }
 
-function handleReviewed(id: number) {
-  setBookings((prev) =>
-    prev.map((b) => (b.id === id ? { ...b, reviewed: true } : b)),
+  function handleRescheduled(updated:Booking){
+    setBookings((prev) =>
+    prev.map((b) =>
+      b.id === updated.id
+        ? { ...b, startTime: updated.startTime, endTime: updated.endTime }
+        : b,
+    ),
   );
-  setReviewing(null);
-  setNotice("Thanks! Your review has been posted.");
-}
+  setRescheduling(null);
+  setNotice("Your booking has been rescheduled.");
+  }
+
+  function openReview(b: BookingListItem) {
+    setNotice("");
+    setReviewing(b);
+  }
+
+  function handleReviewed(id: number) {
+    setBookings((prev) =>
+      prev.map((b) => (b.id === id ? { ...b, reviewed: true } : b)),
+    );
+    setReviewing(null);
+    setNotice("Thanks! Your review has been posted.");
+  }
 
   return (
     <div>
@@ -182,7 +201,7 @@ function handleReviewed(id: number) {
             ) : (
               <div className="space-y-4">
                 {visible.map((b) => (
-                  <MyBookingCard key={b.id} booking={b} onCancel={openCancel} onReview={openReview}/>
+                  <MyBookingCard key={b.id} booking={b} onCancel={openCancel} onReview={openReview} onReschedule={openReschedule}/>
                 ))}
               </div>
             )}
@@ -198,6 +217,14 @@ function handleReviewed(id: number) {
   />
 )}
 
+{rescheduling && (
+  <RescheduleBookingModal
+    booking={rescheduling}
+    onClose={() => setRescheduling(null)}
+    onRescheduled={handleRescheduled}
+  />
+)}
+
 {reviewing && (
   <ReviewModal
     booking={reviewing}
@@ -205,6 +232,7 @@ function handleReviewed(id: number) {
     onReviewed={handleReviewed}
   />
 )}
+
     </div>
   );
 }
