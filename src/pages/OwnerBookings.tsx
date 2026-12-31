@@ -7,6 +7,7 @@ import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock, DollarSign
 import CancelBookingModal from "../components/CancelBookingModal";
 import type { BookingStatus, OwnerBookingListItem, OwnerChart, OwnerStats } from "../types";
 import StatCard from "../components/StatCard";
+import RescheduleBookingModal from "../components/RescheduleBookingModal";
 
 
 const STATUS_LABEL: Record<BookingStatus, string> = {
@@ -32,7 +33,8 @@ export default function OwnerBookings(){
     const [loading,setLoading]= useState(true);
     const [error,setError]= useState("");
     const [query,setQuery]=useState("");
-    const [tab,setTab]=useState("all");
+    const [tab,setTab]=useState<Tab>("all");
+    const [rescheduling, setRescheduling] = useState<OwnerBookingListItem | null>(null);
 
     const [page,setPage]= useState(1);
     const [days,setDays] = useState(30);
@@ -251,6 +253,11 @@ export default function OwnerBookings(){
                   {menuId === b.id && (
                     <div className="absolute right-0 z-10 mt-1 w-44 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
                       <button type="button"
+                        onClick={() => { setRescheduling(b); setMenuId(null); }}
+                        className="w-full rounded-lg px-3 py-2 text-left text-sm text-navy hover:bg-slate-50">
+                        Reschedule
+                      </button>
+                      <button type="button"
                         onClick={() => { setCancelling(b); setMenuId(null); }}
                         className="w-full rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">
                         Cancel Booking
@@ -304,6 +311,14 @@ export default function OwnerBookings(){
       reasonPlaceholder="Why are you cancelling this booking?"
       onClose={() => setCancelling(null)}
       onCancelled={() => { setCancelling(null); setReloadKey((k) => k + 1); }}
+    />
+  )}
+
+    {rescheduling && (
+    <RescheduleBookingModal
+      booking={rescheduling}
+      onClose={() => setRescheduling(null)}
+      onRescheduled={() => { setRescheduling(null); setReloadKey((k) => k + 1); }}
     />
   )}
     </div>

@@ -3,14 +3,9 @@ import { ArrowRight,CalendarDays,ShieldCheck } from "lucide-react";
 import { api } from "../api";
 import type {Slot,Booking} from '../types';
 import { to12h } from "../format";
+import { todayLocal } from "../format";
 
 type Props = {serviceId:number};
-
-function todayLocal():string{
-    const n = new Date();
-    const p = (v:number) => String(v).padStart(2,"0");
-    return `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())}`;
-}
 
 
 export default function BookingCard({serviceId}:Props){

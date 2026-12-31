@@ -32,3 +32,10 @@ export function timeAgo(seconds: number): string {
   if (hours < 24) return `${hours}h ago`;
   return `${Math.floor(hours / 24)}d ago`;
 }
+
+// today as "YYYY-MM-DD" in the browser's local time
+export function todayLocal(): string {
+  const n = new Date();
+  const p = (v: number) => String(v).padStart(2, "0");
+  return `${n.getFullYear()}-${p(n.getMonth() + 1)}-${p(n.getDate())}`;
+}
