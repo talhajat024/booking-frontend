@@ -48,6 +48,7 @@ export default function OwnerServices(){
     const [loading,setLoading]= useState(true);
     const [error,setError]=useState("");
     const [adding, setAdding] = useState(false);
+    const [editing, setEditing] = useState<OwnerService | null>(null);
 
     const [stats, setStats] = useState<OwnerStats | null>(null);
     const [chart, setChart] = useState<OwnerChart | null>(null);
@@ -305,7 +306,10 @@ export default function OwnerServices(){
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex gap-2">
-                        <button type="button" disabled className={ACTION_CLASS}>
+                        {/* <button type="button" disabled className={ACTION_CLASS}>
+                          <Pencil size={16} /> Edit
+                        </button> */}
+                        <button type="button" onClick={() => setEditing(s)} className={`${ACTION_CLASS} hover:border-brand`}>
                           <Pencil size={16} /> Edit
                         </button>
                         <button type="button" disabled className={ACTION_CLASS}>
@@ -345,16 +349,21 @@ export default function OwnerServices(){
         </div>
         </div>
       )}
-      {adding && business && (
-          <AddServiceModal
-            businessId={business.id}
-            onClose={() => setAdding(false)}
-            onCreated={(service) => {
-              setServices((list) => [...list, service]);
-              setAdding(false);
-            }}
-          />
-        )}
+
+        {(adding || editing) && business && (
+        <AddServiceModal
+          businessId={business.id}
+          service={editing ?? undefined}
+          onClose={() => { setAdding(false); setEditing(null); }}
+          onSaved={(saved) => {
+            setServices((list) =>
+              editing ? list.map((s) => (s.id === saved.id ? saved : s)) : [...list, saved],
+            );
+            setAdding(false);
+            setEditing(null);
+          }}
+        />
+      )}
         </div>
 
     )

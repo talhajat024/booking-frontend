@@ -8,17 +8,20 @@ import type { DescriptionDraft, OwnerService, PriceUnit } from "../types";
 
 type Props = {
   businessId: number;
+  service?:OwnerService; // present = edit mode
   onClose: () => void;
-  onCreated: (service: OwnerService) => void;
+  onSaved: (service: OwnerService) => void;
 };
 
-export default function AddServiceModal({ businessId, onClose, onCreated }: Props) {
+export default function AddServiceModal({ businessId,service, onClose, onSaved  }: Props) {
 
-  const [name, setName] = useState("");
-  const [duration, setDuration] = useState("60");
-  const [price, setPrice] = useState("");
-  const [priceUnit, setPriceUnit] = useState<PriceUnit>("session");
-  const [description, setDescription] = useState("");
+  const [name, setName] = useState(service?.name ?? "");
+  const [duration, setDuration] = useState(String(service?.durationMinutes ?? 60));
+  const [price, setPrice] = useState(String(service?.price ?? ""));
+  const [priceUnit, setPriceUnit] = useState<PriceUnit>(service?.priceUnit ?? "session");
+  const [description, setDescription] = useState(service?.description ?? "");
+
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [drafting, setDrafting] = useState(false);
@@ -37,17 +40,22 @@ async function handleSubmit(e: { preventDefault: () => void }) {
   setSubmitting(true);
   setError("");
   try {
-    const created = await api<OwnerService>(`/businesses/${businessId}/services`, {
-      method: "POST",
+  const text = description.trim();
+  const saved = await api<OwnerService>(
+    service ? `/services/${service.id}` : `/businesses/${businessId}/services`,
+    {
+      method: service ? "PATCH" : "POST",
       body: JSON.stringify({
         name: name.trim(),
         durationMinutes: Number(duration),
         price: Number(price),
         priceUnit,
-        description: description.trim() || undefined,
+        // on edit, send "" so a cleared description gets saved
+        description: service ? text : text || undefined,
       }),
-    });
-    onCreated(created);
+    },
+  );
+  onSaved(saved);
   } catch (err) {
     setError((err as Error).message);
     setSubmitting(false);
@@ -81,7 +89,7 @@ async function handleDraft() {
       >
         <div className="flex items-start justify-between gap-3">
           <h2 id="add-service-title" className="text-xl font-bold text-navy">
-            Add New Service
+           {service ? "Edit Service" : "Add New Service"}
           </h2>
           <button type="button" onClick={onClose} aria-label="Close"
             className="rounded-full p-1 text-slate-500 hover:bg-slate-100" disabled={submitting}>
@@ -131,7 +139,9 @@ async function handleDraft() {
         </div>
 
           {error && <p className="text-sm text-red-600">{error}</p>}
-        <Button type="submit" loading={submitting} disabled={drafting}>Save Service</Button>
+        <Button type="submit" loading={submitting} disabled={drafting}>
+          {service ? "Save Changes" : "Save Service"}
+        </Button>
         </form>
       </div>
     </div>
