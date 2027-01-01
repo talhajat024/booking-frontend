@@ -6,7 +6,7 @@ import ReviewSummaryCard from "./ReviewSummaryCard";
 const TABS = ["about", "features", "reviews", "faq"] as const;
 type Tab = (typeof TABS)[number];
 
-type Props = {serviceId:number,reviewCount:number};
+type Props = { serviceId: number; reviewCount: number; description: string | null };
 
 const ABOUT_POINTS = [
     "Deep cleaning and regular cleaning options",
@@ -26,7 +26,7 @@ const FAQS = [
   },
 ];
 
-export default function ServiceTabs({serviceId,reviewCount}:Props){
+export default function ServiceTabs({serviceId,reviewCount,description }:Props){
 
     const [tab,setTab] = useState<Tab>("about");
 
@@ -60,25 +60,11 @@ export default function ServiceTabs({serviceId,reviewCount}:Props){
 
         {/* DEMO: all tab content is static until services have real descriptions, features, reviews and FAQs */}
         <div className="p-6">
-            {tab === "about" && (
-          <div>
-            <p className="text-sm text-slate-600">
-              Professional and reliable service from a trusted local provider.
-              Book a time that suits you and get things done without the
-              hassle.
+          {tab === "about" && (
+            <p className="whitespace-pre-line text-sm text-slate-600">
+              {description || "The provider hasn't added a description yet."}
             </p>
-            <ul className="mt-4 space-y-2">
-              {ABOUT_POINTS.map((p) => (
-                <li key={p} className="flex items-center gap-3 text-sm text-navy">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-white">
-                    <Check size={12} />
-                  </span>
-                  {p}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+          )}
 
         {tab === "features" && (
           <ul className="space-y-2">

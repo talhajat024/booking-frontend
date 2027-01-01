@@ -154,11 +154,6 @@ export default function ServiceDetails() {
                 {service.name}
               </h1>
 
-              {/* DEMO: services have no description field yet */}
-              <p className="mt-2 text-slate-600">
-                Professional and reliable service from a trusted local provider.
-              </p>
-
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600">
                 {service.avgRating !== null ? (
                   <span className="inline-flex items-center gap-1">
@@ -218,7 +213,7 @@ export default function ServiceDetails() {
               </div>
             </div>
           </div>
-          <ServiceTabs serviceId={service.id} reviewCount={service.reviewCount} />                    
+          <ServiceTabs serviceId={service.id} reviewCount={service.reviewCount} description={service.description}/>                    
           </div>
           <div className="space-y-6">
             {/* <aside className="h-fit rounded-2xl bg-white p-5 shadow-sm">

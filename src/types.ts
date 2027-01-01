@@ -28,6 +28,7 @@ export type ServicePage = {
 
 export type ServiceDetail = ServiceListItem & {
   businessDescription: string | null;
+  description: string | null;
 };
 
 export type Slot = { start: string; end: string };
