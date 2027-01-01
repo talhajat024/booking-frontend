@@ -33,6 +33,14 @@ export type ServiceDetail = ServiceListItem & {
 
 export type Slot = { start: string; end: string };
 
+export type Availability = {
+  id: number;
+  businessId: number;
+  dayOfWeek: number; // 0 = Sunday
+  startTime: string; // "HH:MM:SS"
+  endTime: string;
+};
+
 export type Booking = {
   id: number;
   customerId: number;

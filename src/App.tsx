@@ -16,6 +16,7 @@ import OwnerLayout from './components/OwnerLayout';
 import OwnerDashboard from './pages/OwnerDashboard';
 import OwnerServices from './pages/OwnerServices';
 import OwnerBookings from './pages/OwnerBookings';
+import OwnerHours from './pages/OwnerHours';
 
 function Placeholder({title}:{title:string}) {
   return <h1 className="text-2xl font-bold text-navy">{title}</h1>;
@@ -38,7 +39,7 @@ function App() {
       <Route path="/owner/reviews" element={<Placeholder title="Reviews" />} />
       <Route path="/owner/earnings" element={<Placeholder title="Earnings" />} />
       <Route path="/owner/profile" element={<Placeholder title="Profile" />} />
-      <Route path="/owner/settings" element={<Placeholder title="Settings" />} />
+      <Route path="/owner/settings" element={<OwnerHours />} />
       <Route path="/owner/help" element={<Placeholder title="Help" />} />
     </Route>
       </Route>
