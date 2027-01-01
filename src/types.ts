@@ -37,6 +37,8 @@ export type Booking = {
   customerId: number;
   businessId: number;
   serviceId: number;
+  price: number;
+  priceUnit: PriceUnit;
   startTime: string;
   endTime: string;
   status: string;
